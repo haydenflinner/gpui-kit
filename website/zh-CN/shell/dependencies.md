@@ -127,12 +127,12 @@ checkout 就绪后，gpui-shell 读取 package 根目录的 `package.json`，把
 ```json
 {
   "type": "module",
-  "main": "src/index.js",
+  "main": "src/index.mjs",
   "types": "src/index.d.ts"
 }
 ```
 
-于是 `import { Title } from "omarchy-ui"` 求值的是 `src/index.js`。没有 `package.json`，或者其中没有 `main` 时，entry 是根目录的 `index.js`。
+于是 `import { Title } from "omarchy-ui"` 求值的是 `src/index.mjs`。没有 `package.json`，或者其中没有 `main` 时，entry 是根目录的 `index.js`。
 
 运行时读 `main`，编辑器读 `types`。两者出自同一个文件——这正是为什么一个附带 `.d.ts` 的 package 不需要应用做任何事，就能在调用处拥有完整类型。
 
@@ -148,7 +148,7 @@ JSON 格式错误、非字符串 `main`，以及缺失、不是文件或逃出 c
     "omarchy-ui": {
       "git": "https://github.com/huacnlee/omarchy-ui",
       "tag": "v1.2.0",
-      "entry": "src/index.js"
+      "entry": "src/index.mjs"
     }
   }
 }
@@ -236,7 +236,7 @@ hot-reload 对待 package 的方式与对待应用文件一致：每次加载都
 shell package 就是一个普通的 Git 仓库：`omarchy-ui` 没有构建产物、没有 lockfile，也没有发布步骤。在决定它是不是 shell package 的那五件事之外，让它用起来舒服的是这些：
 
 - **根目录 `package.json` 里的 `main`**，使用方只写一行、不用写 `entry`。旁边的 `"type": "module"` 让编辑器和运行时对「源码是 ES module」保持一致。
-- **一个统一 re-export 公开面的 entry。** 由 `src/index.js` 决定使用方能叫出哪些名字；checkout 里的其余文件仍可通过 subpath 触达——那是有用的应急出口，却是糟糕的公开 API。
+- **一个统一 re-export 公开面的 entry。** 由 `src/index.mjs` 决定使用方能叫出哪些名字；checkout 里的其余文件仍可通过 subpath 触达——那是有用的应急出口，却是糟糕的公开 API。
 - **类型放在源码旁边**，通过 `package.json` 的 `types` 指出。生成的 `.d.ts` 与 JSDoc 都可以，两者都会顺着链接抵达调用处——使用方的 `jsconfig.json` 不需要任何 `paths` 配置。
 - **为发布打 tag**，让使用方可以钉住 `#v1.2.0`，而不是跟着 `main` 走。
 - **在仓库上加 `gpui-shell` topic**，让想找 shell package 的人能找到它。

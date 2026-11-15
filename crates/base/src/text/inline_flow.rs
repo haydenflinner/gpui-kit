@@ -6,8 +6,9 @@ use unicode_segmentation::UnicodeSegmentation as _;
 
 use gpui::{
     AbsoluteLength, AnyElement, App, AvailableSpace, Bounds, DefiniteLength, Element, ElementId,
-    GlobalElementId, ImageSource, InspectorElementId, InteractiveElement as _, IntoElement,
-    LayoutId, LineFragment as WrapLineFragment, ObjectFit, ParentElement as _, Pixels,
+    GlobalElementId, ImageSource, IndentAdjustment, InspectorElementId,
+    InteractiveElement as _, IntoElement, LayoutId, LineFragment as WrapLineFragment, ObjectFit,
+    ParentElement as _, Pixels,
     Refineable as _, ShapedLine, SharedString, Size, StatefulInteractiveElement as _, Styled,
     StyledImage as _, TextRun, TextStyle, WhiteSpace, Window, div, img, point,
     prelude::FluentBuilder as _, px, relative, size,
@@ -959,7 +960,7 @@ fn line_ranges(
         }
 
         let boundaries = wrapper
-            .wrap_line(&wrap_fragments, wrap_width)
+            .wrap_line(&wrap_fragments, wrap_width, IndentAdjustment::default())
             .map(|boundary| hard_line.start + boundary.ix.min(hard_line.len()))
             .collect::<Vec<_>>();
         let mut start = hard_line.start;

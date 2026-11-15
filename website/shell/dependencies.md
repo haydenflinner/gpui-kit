@@ -127,12 +127,12 @@ After the checkout exists, gpui-shell reads the package's root `package.json` an
 ```json
 {
   "type": "module",
-  "main": "src/index.js",
+  "main": "src/index.mjs",
   "types": "src/index.d.ts"
 }
 ```
 
-So `import { Title } from "omarchy-ui"` evaluates `src/index.js`. When `package.json` is missing, or has no `main`, the entry is the root `index.js`.
+So `import { Title } from "omarchy-ui"` evaluates `src/index.mjs`. When `package.json` is missing, or has no `main`, the entry is the root `index.js`.
 
 The runtime reads `main`; an editor reads `types`. Both come out of the same file, which is why a package that ships `.d.ts` files needs nothing from the application to be fully typed at the call site.
 
@@ -148,7 +148,7 @@ The original object form remains supported unchanged. It requires exactly one ex
     "omarchy-ui": {
       "git": "https://github.com/huacnlee/omarchy-ui",
       "tag": "v1.2.0",
-      "entry": "src/index.js"
+      "entry": "src/index.mjs"
     }
   }
 }
@@ -236,7 +236,7 @@ Every one of these is reported before the application's JavaScript is evaluated:
 A shell package is a plain Git repository; `omarchy-ui` has no build output, no lockfile and no publish step. Beyond the five things that make it one, what makes it comfortable to depend on:
 
 - **A root `package.json` with `main`**, so consumers write one line and no `entry`. `"type": "module"` alongside it keeps the editor and the runtime agreeing that the source is ES modules.
-- **A single entry that re-exports the public surface.** `src/index.js` decides what a consumer can name; anything else in the checkout stays reachable by subpath, which is a useful escape hatch and a poor public API.
+- **A single entry that re-exports the public surface.** `src/index.mjs` decides what a consumer can name; anything else in the checkout stays reachable by subpath, which is a useful escape hatch and a poor public API.
 - **Types beside the source**, through `types` in `package.json`. Generated `.d.ts` files or JSDoc both work, and both arrive at the call site through the link — a consumer's `jsconfig.json` needs no `paths` entry.
 - **Tags for releases**, so consumers can pin `#v1.2.0` instead of tracking `main`.
 - **A `gpui-shell` topic on the repository**, so someone looking for a shell package can find it.
