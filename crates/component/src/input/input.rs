@@ -657,12 +657,16 @@ impl RenderOnce for Input {
         if input_focused {
             sync_native_content_type(window, content_type, presentation.is_editable());
         }
-        let frame_focus_handle = window
-            .use_keyed_state(("input-frame-focus", state.entity_id()), cx, |_, cx| {
-                cx.focus_handle()
-            })
-            .read(cx)
-            .clone();
+        // The frame tracks the editing focus handle itself, not a handle
+        // of its own. The frame is the element with the accessible role, and
+        // GPUI reports an accessibility focus only for the element whose own
+        // tracked handle holds focus. With a separate frame handle, the
+        // focused element (the inner editor) had no role and the frame was
+        // never focused, so assistive and dictation apps found no focused
+        // text field (MacWhisper: `noActiveTextFieldFound`). Focus on any
+        // child of the frame, such as the clear button, still counts as
+        // inside it.
+        let frame_focus_handle = presentation.focus_handle().clone();
         let focused = input_focused
             || (frame_focus_handle.contains_focused(window, cx) && !presentation.is_disabled());
 
